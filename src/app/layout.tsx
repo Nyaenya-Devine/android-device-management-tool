@@ -18,7 +18,9 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Android Enterprise Fleet",
     description: "Explainable Android Enterprise fleet posture and policy operations.",
-    images: [{ url: "/adm-logo.png", width: 1024, height: 1024, alt: "Android Enterprise Fleet logo" }],
+    // No explicit `images`: app/opengraph-image.tsx renders the 1200x630 card
+    // at build time. /adm-logo.png is a 1024x1024 square, which every scraper
+    // crops to 1.91:1 for summary_large_image and slices in half.
   },
 };
 

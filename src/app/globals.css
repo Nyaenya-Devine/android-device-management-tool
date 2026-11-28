@@ -216,3 +216,31 @@
     linear-gradient(90deg, rgba(61,220,132,0.03) 1px, transparent 1px);
   background-size: 16px 16px;
 }
+
+/* ── Keyboard focus & motion preferences ───────────────────────────
+   No focus indicator was defined anywhere, so tab order across the fleet
+   tables and the settings drawers fell back to the UA ring on a #050507
+   background. Android green is already the selection colour above. */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+summary:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid #3ddc84;
+  outline-offset: 2px;
+}
+
+/* Four @keyframes drive the dashboard's status pulses and skeleton
+   shimmers; none of them checked the motion preference before. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
