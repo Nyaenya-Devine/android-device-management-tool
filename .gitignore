@@ -50,3 +50,6 @@ tsconfig.tsbuildinfo
 # Arena tooling metadata
 .arena-audit.json
 .arena-changes.json
+
+# Drizzle Kit output — regenerate with `drizzle-kit generate` when needed
+drizzle/
