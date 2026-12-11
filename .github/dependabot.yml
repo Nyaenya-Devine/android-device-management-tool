@@ -14,11 +14,25 @@ updates:
     reviewers:
       - "Nyaenya-Devine"
     groups:
+      # Runtime deps are grouped apart from dev ones so one PR carries them and
+      # a major bump is visible in a single diff. Ungrouped, every runtime bump
+      # opened its own PR — orbitdesk reached ten open at once, which is how a
+      # superseded next 16.4.3 PR sat for weeks after main hit 16.4.6.
+      production:
+        dependency-type: "production"
+        update-types: ["minor", "patch"]
+      # Majors stay out of every group on purpose: a Tailwind 3 -> 4 bump needs
+      # a migration commit alongside it, and batching it with minor patches
+      # hides that from review.
       dev-dependencies:
         patterns:
           - "@types/*"
           - "eslint*"
           - "tailwindcss"
+          - "vitest*"
+          - "postcss*"
+          - "@tailwindcss/*"
+          - "autoprefixer"
         update-types:
           - "minor"
           - "patch"
