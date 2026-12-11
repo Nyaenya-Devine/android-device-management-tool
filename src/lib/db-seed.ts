@@ -1,6 +1,6 @@
 import { db } from "@/db";
 import { enterprises, policies, enrollmentTokens, devices, deviceCommands, auditLogs, pubsubMessages } from "@/db/schema";
-import { eq } from "drizzle-orm";
+
 import { buildCloudDpcQrBundle, createDefaultAmapiPolicy } from "./amapi/amapi-service";
 import { generateEnrollmentTokenString } from "./crypto";
 
@@ -36,10 +36,10 @@ export async function ensureEnterpriseInitialized() {
     const byodPolicyId = "policy-byod-work-profile";
     const highSecPolicyId = "policy-high-security-finance";
 
-    const corporatePolicyJson = createDefaultAmapiPolicy("Corporate Standard Policy");
+    const corporatePolicyJson = createDefaultAmapiPolicy();
     
     const kioskPolicyJson = {
-      ...createDefaultAmapiPolicy("Dedicated Kiosk Policy"),
+      ...createDefaultAmapiPolicy(),
       kioskCustomLauncherEnabled: true,
       keyguardDisabled: true,
       cameraDisabled: false,

@@ -9,9 +9,6 @@ import {
   Trash2,
   Radio,
   KeyRound,
-  CheckCircle2,
-  Clock,
-  AlertTriangle,
   Smartphone,
 } from "lucide-react";
 import { CommandType } from "@/lib/types/amapi";

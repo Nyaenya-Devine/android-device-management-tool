@@ -5,7 +5,9 @@ import { NextResponse, type NextRequest } from "next/server";
  * The application CSP lives in next.config.ts so HTML and framework scripts
  * receive one consistent policy in both local and Vercel builds.
  */
-export function proxy(request: NextRequest) {
+// `request` is required by the middleware signature even though this proxy
+// only rewrites response headers; the underscore marks it intentionally unused.
+export function proxy(_request: NextRequest) {
   const response = NextResponse.next();
   const isProd = process.env.NODE_ENV === "production";
 

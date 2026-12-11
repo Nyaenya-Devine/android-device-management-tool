@@ -7,7 +7,6 @@ import {
   QrCode,
   Zap,
   BatteryCharging,
-  Wifi,
   AlertTriangle,
   CheckCircle2,
   Lock,

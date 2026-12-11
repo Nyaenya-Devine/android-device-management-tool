@@ -256,7 +256,6 @@ export default function AppHome() {
         {activeTab === "devices" && (
           <DeviceList
             devices={devices}
-            policies={policies}
             onSelectDevice={setSelectedDevice}
             onOpenRegisterModal={() => setIsRegisterModalOpen(true)}
             onQuickCommand={async (device, cmd) => {

@@ -4,12 +4,8 @@ import React, { useState } from "react";
 import {
   X,
   Smartphone,
-  QrCode,
   FlaskConical,
   CheckCircle2,
-  AlertCircle,
-  Wifi,
-  Sparkles,
 } from "lucide-react";
 
 interface DeviceEnrollmentSimulatorModalProps {

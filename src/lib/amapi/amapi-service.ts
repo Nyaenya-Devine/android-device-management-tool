@@ -2,12 +2,11 @@ import QRCode from "qrcode";
 import {
   CloudDpcQrBundle,
   AmapiPolicyObject,
-  AmapiEnrollmentTokenResponse,
-  CommandType,
-  PersonalUsageAllowance,
 } from "../types/amapi";
 import { createGoogleServiceAccountJwt } from "../crypto";
-import { AMAPI_BASE_URL, resolveAmapiUrl } from "./url";
+import {
+  resolveAmapiUrl,
+} from "./url";
 
 // Google CloudDPC standard constants for Android Enterprise
 export const CLOUD_DPC_PACKAGE = "com.google.android.apps.work.clouddpc";
@@ -173,7 +172,14 @@ export async function callAmapi<T = unknown>(
 /**
  * Helper to build default Android Enterprise policy object
  */
-export function createDefaultAmapiPolicy(name: string): AmapiPolicyObject {
+// The policy's human-readable name is stored in the local `policies.name` column
+// and the AMAPI resource name (enterprises/{id}/policies/{policyId}) is built by
+// the caller and passed as the PATCH URL. The Policy resource itself has no
+// display-name field — its `name` is that resource path — so this function
+// cannot put a label into the definition and never did. The parameter was
+// accepted and ignored for every caller; dropped rather than left as a
+// misleading signature.
+export function createDefaultAmapiPolicy(): AmapiPolicyObject {
   return {
     passwordRequirements: {
       passwordMinimumLength: 6,

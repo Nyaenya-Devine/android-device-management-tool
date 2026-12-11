@@ -6,17 +6,13 @@ import {
   Plus,
   Lock,
   Camera,
-  EyeOff,
   RefreshCw,
   AppWindow,
-  Radio,
-  Sliders,
-  CheckCircle2,
   Copy,
   Check,
   Smartphone,
-  Layers,
   Save,
+  Trash2,
 } from "lucide-react";
 import { AmapiPolicyObject } from "@/lib/types/amapi";
 
@@ -34,7 +30,6 @@ export function PolicyCenter({
   onDeletePolicy,
 }: PolicyCenterProps) {
   const [selectedPolicy, setSelectedPolicy] = useState<any>(policies[0] || null);
-  const [isEditing, setIsEditing] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
 
@@ -88,7 +83,24 @@ export function PolicyCenter({
     );
     setSystemUpdateType(pol.policyJson?.systemUpdate?.type || "AUTOMATIC");
     setLocationMode(pol.policyJson?.locationMode || "LOCATION_USER_CHOICE");
-    setIsEditing(false);
+  };
+
+  const [isDeleting, setIsDeleting] = useState(false);
+
+  // onDeletePolicy was declared as a prop and passed by the parent since the
+  // start, and DELETE /api/policies/[id] exists, but nothing in this component
+  // ever called it — a policy could be created and edited but never removed
+  // through the UI. The prop is wired up here.
+  const handleDelete = async () => {
+    if (!selectedPolicy) return;
+    if (!confirm(`Delete policy "${selectedPolicy.name}"? This cannot be undone.`)) return;
+    setIsDeleting(true);
+    try {
+      await onDeletePolicy(selectedPolicy.id);
+      setSelectedPolicy(null);
+      } finally {
+      setIsDeleting(false);
+    }
   };
 
   const handleSave = async () => {
@@ -144,8 +156,7 @@ export function PolicyCenter({
         policyJson: updatedPolicyJson,
       });
 
-      setIsEditing(false);
-    } finally {
+      } finally {
       setIsSaving(false);
     }
   };
@@ -158,8 +169,7 @@ export function PolicyCenter({
     });
     if (res?.policy) {
       selectPolicy(res.policy);
-      setIsEditing(true);
-    }
+      }
   };
 
   const copyToClipboard = (text: string, key: string) => {
@@ -256,6 +266,15 @@ export function PolicyCenter({
               </div>
 
               <div className="flex items-center space-x-2">
+                <button
+                  onClick={handleDelete}
+                  disabled={isDeleting || isSaving}
+                  aria-label={`Delete policy ${selectedPolicy.name}`}
+                  className="flex items-center space-x-1.5 rounded-xl border border-red-900/60 bg-red-950/40 px-3 py-2 text-xs font-semibold text-red-300 hover:bg-red-900/40 transition-colors disabled:opacity-50"
+                >
+                  <Trash2 className="h-4 w-4" />
+                  <span>{isDeleting ? "Deleting..." : "Delete"}</span>
+                </button>
                 <button
                   onClick={handleSave}
                   disabled={isSaving}

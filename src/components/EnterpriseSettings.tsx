@@ -2,7 +2,6 @@
 
 import React, { useState } from "react";
 import {
-  Settings,
   Key,
   Globe,
   Radio,
@@ -11,8 +10,6 @@ import {
   FlaskConical,
   RefreshCw,
   Save,
-  HelpCircle,
-  ShieldCheck,
 } from "lucide-react";
 
 interface EnterpriseSettingsProps {

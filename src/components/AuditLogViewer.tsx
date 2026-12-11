@@ -2,16 +2,11 @@
 
 import React, { useState } from "react";
 import {
-  Activity,
-  Shield,
   Search,
   CheckCircle2,
-  AlertTriangle,
-  Radio,
   FileText,
   Copy,
   Check,
-  Clock,
 } from "lucide-react";
 
 interface AuditLogViewerProps {

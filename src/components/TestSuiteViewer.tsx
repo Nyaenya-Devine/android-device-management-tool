@@ -2,15 +2,11 @@
 
 import React, { useState, useEffect } from "react";
 import {
-  FlaskConical,
   CheckCircle2,
   AlertTriangle,
-  Play,
   RefreshCw,
-  Clock,
   ChevronDown,
   ChevronRight,
-  ShieldCheck,
   FileCode,
 } from "lucide-react";
 

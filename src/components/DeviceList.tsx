@@ -4,7 +4,6 @@ import React, { useState } from "react";
 import {
   Smartphone,
   Search,
-  Filter,
   CheckCircle2,
   AlertTriangle,
   Lock,
@@ -12,15 +11,12 @@ import {
   Wifi,
   HardDrive,
   Cpu,
-  MoreVertical,
   Plus,
   RefreshCw,
-  SlidersHorizontal,
 } from "lucide-react";
 
 interface DeviceListProps {
   devices: any[];
-  policies: any[];
   onSelectDevice: (device: any) => void;
   onOpenRegisterModal: () => void;
   onQuickCommand: (device: any, commandType: string) => void;
@@ -28,7 +24,6 @@ interface DeviceListProps {
 
 export function DeviceList({
   devices,
-  policies,
   onSelectDevice,
   onOpenRegisterModal,
   onQuickCommand,

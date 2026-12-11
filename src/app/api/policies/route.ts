@@ -1,6 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/db";
-import { policies, enterprises, devices, auditLogs } from "@/db/schema";
+import {
+  policies,
+  enterprises,
+  auditLogs,
+} from "@/db/schema";
 import { eq, desc, sql } from "drizzle-orm";
 import { ensureEnterpriseInitialized } from "@/lib/db-seed";
 import { fetchGoogleAccessToken, callAmapi, createDefaultAmapiPolicy } from "@/lib/amapi/amapi-service";
@@ -64,7 +68,7 @@ export async function POST(req: NextRequest) {
 
     const policyId = `pol-${crypto.randomUUID()}`;
     const googlePolicyName = `${enterprise.enterpriseId}/policies/${policyId}`;
-    const policyDefinition = policyJson || createDefaultAmapiPolicy(name);
+    const policyDefinition = policyJson || createDefaultAmapiPolicy();
     const serializedPolicy = JSON.stringify(policyDefinition);
     if (serializedPolicy.length > MAX_BODY) return NextResponse.json({ error: "Policy definition too large" }, { status: 413 });
 

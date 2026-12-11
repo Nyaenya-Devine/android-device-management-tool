@@ -1,7 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/db";
 import { policies, enterprises, devices, auditLogs } from "@/db/schema";
-import { eq, and } from "drizzle-orm";
+import {
+  eq,
+} from "drizzle-orm";
 import { fetchGoogleAccessToken, callAmapi } from "@/lib/amapi/amapi-service";
 import { decryptText } from "@/lib/crypto";
 import { authenticateApiRequest } from "@/lib/api-auth";

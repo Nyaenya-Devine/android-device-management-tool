@@ -57,7 +57,7 @@ export function decryptText(encryptedText: string): string {
     }
 
     throw new Error("Invalid encrypted credential format");
-  } catch (err) {
+  } catch {
     console.error("Credential decryption failed - possible tampering or key mismatch");
     throw new Error(process.env.NODE_ENV === "production" ? "Credential decryption failed" : "Credential decryption failed");
   }

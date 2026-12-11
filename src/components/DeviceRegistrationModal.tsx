@@ -5,7 +5,6 @@ import {
   X,
   Smartphone,
   Plus,
-  CheckCircle2,
 } from "lucide-react";
 import { ManagementMode } from "@/lib/types/amapi";
 

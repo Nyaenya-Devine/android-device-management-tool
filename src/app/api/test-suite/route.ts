@@ -66,7 +66,7 @@ export async function GET(req: NextRequest) {
   });
 
   await runTest("TEST-POLICY-004", "Android Enterprise Policy Object Conformance", "POLICY_ENGINE", async () => {
-    const policy = createDefaultAmapiPolicy("Test Policy");
+    const policy = createDefaultAmapiPolicy();
     if (!policy.passwordRequirements || policy.passwordRequirements.passwordMinimumLength !== 6) throw new Error("Invalid password requirements");
     if (!policy.statusReportingSettings?.applicationReportsEnabled) throw new Error("Missing status reporting");
     if (!Array.isArray(policy.applications) || policy.applications.length === 0) throw new Error("Applications list empty");

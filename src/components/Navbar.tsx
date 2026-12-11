@@ -5,15 +5,12 @@ import {
   Smartphone,
   Shield,
   QrCode,
-  Sliders,
   Terminal,
   Activity,
   Settings,
   CheckCircle2,
-  AlertCircle,
   FlaskConical,
   RefreshCw,
-  Zap,
 } from "lucide-react";
 
 export type NavTab =

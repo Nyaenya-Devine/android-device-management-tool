@@ -4,18 +4,12 @@ import Image from 'next/image';
 import React, { useState } from "react";
 import {
   QrCode,
-  Shield,
   Wifi,
-  Clock,
   Download,
   Copy,
   Check,
   Smartphone,
   Plus,
-  Trash2,
-  CheckCircle2,
-  AlertCircle,
-  HelpCircle,
   FlaskConical,
 } from "lucide-react";
 
@@ -218,9 +212,26 @@ export function EnrollmentHub({
                     type="password"
                     value={wifiPassword}
                     onChange={(e) => setWifiPassword(e.target.value)}
-                    placeholder="WiFi Password"
+                    placeholder={wifiSecurityType === "NONE" ? "Not required for open networks" : "WiFi Password"}
+                    disabled={wifiSecurityType === "NONE"}
                     className="w-full rounded-lg border border-slate-700 bg-slate-800/80 p-2 text-white placeholder-slate-500 focus:border-emerald-500 focus:outline-none"
                   />
+                </div>
+                {/* wifiSecurityType was already sent to the API and validated
+                    server-side against WPA/WEP/NONE, but had no control — every
+                    token was silently created as WPA regardless of the network.
+                    Selecting NONE also lifts the password requirement, which the
+                    route enforces for WPA/WEP. */}
+                <div>
+                  <select aria-label="WiFi Security Type"
+                    value={wifiSecurityType}
+                    onChange={(e) => setWifiSecurityType(e.target.value as "WPA" | "WEP" | "NONE")}
+                    className="w-full rounded-lg border border-slate-700 bg-slate-800/80 p-2 text-white focus:border-emerald-500 focus:outline-none"
+                  >
+                    <option value="WPA">WPA / WPA2</option>
+                    <option value="WEP">WEP</option>
+                    <option value="NONE">Open (no password)</option>
+                  </select>
                 </div>
               </div>
             </div>

@@ -8,7 +8,6 @@ import {
   Terminal,
   Activity,
   BatteryCharging,
-  Wifi,
   HardDrive,
   Cpu,
   Lock,
@@ -18,7 +17,6 @@ import {
   CheckCircle2,
   Copy,
   Check,
-  Send,
   Radio,
 } from "lucide-react";
 
@@ -45,7 +43,6 @@ export function DeviceDetailModal({
   const [selectedPolicyId, setSelectedPolicyId] = useState(device.appliedPolicyId || "");
   const [lostModeMessage, setLostModeMessage] = useState("This device is managed by Enterprise IT. Please call +1-800-555-0199 if found.");
   const [lostModePhone, setLostModePhone] = useState("+1-800-555-0199");
-  const [newPasscode, setNewPasscode] = useState("892014");
 
   const copyToClipboard = (text: string, key: string) => {
     navigator.clipboard.writeText(text);

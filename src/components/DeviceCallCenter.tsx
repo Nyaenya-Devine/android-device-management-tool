@@ -1,7 +1,11 @@
 'use client';
 import { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Phone, Mic, Volume2, Pause, Users, BarChart3 } from 'lucide-react';
+import {
+  Phone,
+  Mic,
+  Volume2,
+} from 'lucide-react';
 
 interface CallMessage {
   id: string;
