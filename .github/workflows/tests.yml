@@ -6,6 +6,11 @@ on:
   pull_request:
     branches: [ main ]
 
+# Least privilege. The default token scope on this repo is read/write; the job
+# only checks out code and runs the test suite.
+permissions:
+  contents: read
+
 jobs:
   # Python simulation layer (inherited from the Reset Lab lineage)
   test:
