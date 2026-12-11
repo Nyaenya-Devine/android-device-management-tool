@@ -73,9 +73,33 @@ export function generateEnrollmentTokenString(): string {
   return token;
 }
 
+/**
+ * Plausibility check for a service-account email.
+ *
+ * Was `/^[^\s@]+@[^\s@]+\.[^\s@]+$/`, which CodeQL flags as js/polynomial-redos:
+ * the two `[^\s@]+` runs overlap with each other and with the literal `@`/`.`,
+ * so the pattern is ambiguous. It is not exploitable in practice — callers cap
+ * the input at 320 characters and V8's backtracking engine stays linear on the
+ * shapes that can actually reach here — but an unambiguous pattern costs
+ * nothing and removes the question. Length is bounded and each run is anchored
+ * by an explicit single-character delimiter, so there is only one way to match.
+ */
+function isPlausibleServiceAccountEmail(value: string): boolean {
+  if (typeof value !== "string" || value.length === 0 || value.length > 320) return false;
+  if (/\s/.test(value)) return false;
+  const parts = value.split("@");
+  if (parts.length !== 2) return false;
+  const [local, domain] = parts;
+  if (local.length === 0 || domain.length === 0) return false;
+  if (!domain.includes(".")) return false;
+  if (domain.startsWith(".") || domain.endsWith(".") || domain.includes("..")) return false;
+  return true;
+}
+
+
 export function createGoogleServiceAccountJwt(clientEmail: string, privateKey: string, scopes: string[] = ["https://www.googleapis.com/auth/androidmanagement"]): string {
   if (!clientEmail || !privateKey) throw new Error("clientEmail and privateKey are required");
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(clientEmail)) throw new Error("Invalid clientEmail format");
+  if (!isPlausibleServiceAccountEmail(clientEmail)) throw new Error("Invalid clientEmail format");
   if (!Array.isArray(scopes) || scopes.length === 0 || scopes.some(s => typeof s !== "string" || s.length > 500)) throw new Error("Invalid OAuth scopes");
   const now = Math.floor(Date.now() / 1000);
   const header = { alg: "RS256", typ: "JWT" };
