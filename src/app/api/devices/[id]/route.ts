@@ -143,7 +143,6 @@ export async function DELETE(
     if (!device) return NextResponse.json({ error: "Device not found" }, { status: 404 });
 
     const [enterprise] = await db.select().from(enterprises).where(eq(enterprises.id, device.enterpriseId)).limit(1);
-    let liveError: string | null = null;
 
     if (enterprise?.mode === "LIVE_AMAPI") {
       // A live device must not be deleted locally unless Google confirms deprovisioning.
@@ -155,11 +154,17 @@ export async function DELETE(
         const accessToken = await fetchGoogleAccessToken(enterprise.serviceAccountEmail, privateKey);
         await callAmapi(device.googleDeviceName, { method: "DELETE", accessToken });
       } catch (gErr: unknown) {
-        liveError = gErr instanceof Error ? gErr.message : "Live AMAPI delete failed";
+        // The upstream reason used to be assigned to `liveError` and then thrown
+        // away — the assignment sat in a branch that returns before the only
+        // read, so an operator saw "deletion failed" with no cause. The reason
+        // is written to the audit log, which is where an investigation would
+        // look, while the HTTP response stays generic so upstream detail is not
+        // reflected back to the caller.
+        const reason = gErr instanceof Error ? gErr.message : "Live AMAPI delete failed";
         await db.insert(auditLogs).values({
           id: `log-${crypto.randomUUID()}`, enterpriseId: device.enterpriseId, actor: identity.actor,
           action: "DEVICE_DELETE_BLOCKED", resourceType: "DEVICE", resourceId: id,
-          details: { reason: "Google AMAPI deletion failed" }, status: "FAILURE",
+          details: { reason: "Google AMAPI deletion failed", upstream: reason.slice(0, 500) }, status: "FAILURE",
         });
         return NextResponse.json({ success: false, error: "Live device deletion failed; local record was preserved" }, { status: 502 });
       }
@@ -169,7 +174,7 @@ export async function DELETE(
     await db.insert(auditLogs).values({
       id: `log-${crypto.randomUUID()}`, enterpriseId: device.enterpriseId, actor: identity.actor,
       action: "DEVICE_DELETED", resourceType: "DEVICE", resourceId: id,
-      details: { model: device.model, serialNumber: device.serialNumber, googleDeviceName: device.googleDeviceName, liveError }, status: "SUCCESS",
+      details: { model: device.model, serialNumber: device.serialNumber, googleDeviceName: device.googleDeviceName }, status: "SUCCESS",
     });
     return NextResponse.json({ success: true, message: "Device deprovisioned and removed successfully" }, { headers: { "Cache-Control": "no-store" } });
   } catch {
