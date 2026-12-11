@@ -3,6 +3,24 @@ import { createHmac, timingSafeEqual } from "node:crypto";
 
 export type ApiRole = "viewer" | "operator" | "admin" | "security_analyst";
 
+/**
+ * Commands that only an admin may issue and that always require a second,
+ * distinct approver.
+ *
+ * This list was previously written out twice — once inside canIssueCommand's
+ * role check and once inside requiresDualControl. Two copies of a security
+ * rule is a drift hazard: adding a new destructive command to one and not the
+ * other would either let an operator issue it, or let it skip dual control,
+ * with nothing to catch the mistake. It is now defined once.
+ */
+export const DESTRUCTIVE_COMMANDS = ["WIPE", "RELINQUISH_OWNERSHIP", "RESET_PASSWORD"] as const;
+
+export type DestructiveCommand = (typeof DESTRUCTIVE_COMMANDS)[number];
+
+export function isDestructiveCommand(commandType: string): commandType is DestructiveCommand {
+  return (DESTRUCTIVE_COMMANDS as readonly string[]).includes(commandType);
+}
+
 export type ApiIdentity = { actor: string; role: ApiRole };
 
 const VALID_ROLES = new Set<ApiRole>(["viewer", "operator", "admin", "security_analyst"]);
@@ -59,10 +77,10 @@ export function authenticateApprover(req: NextRequest): ApiIdentity | null {
 
 export function canIssueCommand(role: ApiRole, commandType: string): boolean {
   if (role === "admin") return true;
-  if (role === "operator") return !["WIPE", "RELINQUISH_OWNERSHIP", "RESET_PASSWORD"].includes(commandType);
+  if (role === "operator") return !isDestructiveCommand(commandType);
   return false;
 }
 
 export function requiresDualControl(commandType: string): boolean {
-  return ["WIPE", "RELINQUISH_OWNERSHIP", "RESET_PASSWORD"].includes(commandType);
+  return isDestructiveCommand(commandType);
 }

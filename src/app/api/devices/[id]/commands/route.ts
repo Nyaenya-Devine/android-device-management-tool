@@ -16,6 +16,20 @@ const VALID_COMMANDS: readonly CommandType[] = [
   "LOCK", "WIPE", "REBOOT", "RELINQUISH_OWNERSHIP", "CLEAR_APP_DATA",
   "START_LOST_MODE", "STOP_LOST_MODE", "RESET_PASSWORD",
 ];
+
+/**
+ * Narrows an untrusted value to CommandType.
+ *
+ * The previous code used `VALID_COMMANDS.includes(commandType as CommandType)`.
+ * The cast was unsound — it asserted the very thing the check was meant to
+ * prove — and it meant the authorization decision below received a plain
+ * string rather than one the type system knew was in the allowlist. A type
+ * predicate does the containment check and produces the narrowed value in one
+ * step, so what is authorized is exactly what was validated.
+ */
+function isCommandType(value: unknown): value is CommandType {
+  return typeof value === "string" && (VALID_COMMANDS as readonly string[]).includes(value);
+}
 const MAX_PAYLOAD_BYTES = 16_384;
 const MAX_DEVICE_ID_LENGTH = 200;
 
@@ -74,10 +88,11 @@ export async function POST(
       return NextResponse.json({ error: "Invalid request body" }, { status: 400 });
     }
 
-    const commandType = (body as { commandType?: unknown }).commandType;
-    if (typeof commandType !== "string" || !VALID_COMMANDS.includes(commandType as CommandType)) {
+    const rawCommandType = (body as { commandType?: unknown }).commandType;
+    if (!isCommandType(rawCommandType)) {
       return NextResponse.json({ error: "Invalid command type" }, { status: 400 });
     }
+    const commandType = rawCommandType;
 
     const rawPayload = (body as { payload?: unknown }).payload;
     const payload = rawPayload === undefined
