@@ -7,6 +7,7 @@ import {
   PersonalUsageAllowance,
 } from "../types/amapi";
 import { createGoogleServiceAccountJwt } from "../crypto";
+import { AMAPI_BASE_URL, resolveAmapiUrl } from "./url";
 
 // Google CloudDPC standard constants for Android Enterprise
 export const CLOUD_DPC_PACKAGE = "com.google.android.apps.work.clouddpc";
@@ -14,8 +15,6 @@ export const CLOUD_DPC_ADMIN_RECEIVER = "com.google.android.apps.work.clouddpc/.
 export const CLOUD_DPC_SIGNATURE_CHECKSUM = "I5YvS0O5hXY46mb01BlRjq4oJJGs2kuUcHvVkAPEXlg";
 export const CLOUD_DPC_DOWNLOAD_LOCATION = "https://play.google.com/managed/downloadManagingApp?identifier=setup";
 export const CLOUD_DPC_EXTRA_TOKEN_KEY = "com.google.android.apps.work.clouddpc.EXTRA_ENROLLMENT_TOKEN";
-
-const AMAPI_BASE_URL = "https://androidmanagement.googleapis.com/v1";
 
 export interface ProvisioningOptions {
   wifiSsid?: string;
@@ -135,6 +134,7 @@ export async function fetchGoogleAccessToken(
   return data.access_token as string;
 }
 
+
 /**
  * Call Google Android Management API with Bearer Token
  */
@@ -146,7 +146,7 @@ export async function callAmapi<T = unknown>(
     body?: unknown;
   }
 ): Promise<T> {
-  const url = endpoint.startsWith("http") ? endpoint : `${AMAPI_BASE_URL}/${endpoint.replace(/^\//, "")}`;
+  const url = resolveAmapiUrl(endpoint);
   const headers: Record<string, string> = {
     Authorization: `Bearer ${options.accessToken}`,
     "Content-Type": "application/json",
